@@ -8310,7 +8310,8 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
         label:@"外接鼠标视角灵敏度倍率" action:@selector(mouseLookSensitivityChanged:)];
     NSUserDefaults *dsDefaults = NSUserDefaults.standardUserDefaults;
     [dsDefaults registerDefaults:@{@"NCLRDualSenseGyroAim": @NO,
-        @"NCLRDualSenseGyroSensitivity": @1.0, @"NCLRDualSenseRumbleStrength": @1.0}];
+        @"NCLRDualSenseBowMode": @NO, @"NCLRDualSenseGyroSensitivity": @1.0,
+        @"NCLRDualSenseRumbleStrength": @1.0}];
     UISwitch *dsAimEnabled = [UISwitch new];
     dsAimEnabled.on = [dsDefaults boolForKey:@"NCLRDualSenseGyroAim"];
     dsAimEnabled.onTintColor = NCLRAccent();
