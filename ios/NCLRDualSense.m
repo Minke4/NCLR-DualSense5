@@ -67,8 +67,12 @@ static void dsConfigureMotion(void) {
 static void dsSetTriggerEffect(GCDualSenseAdaptiveTrigger *trigger, BOOL enabled) {
     if (!trigger) return;
     if (enabled) {
-        [trigger setModeSlopeFeedbackWithStartPosition:0.05f endPosition:1.0f
-            startStrength:0.12f endStrength:0.82f];
+        if (@available(iOS 15.4, *)) {
+            [trigger setModeSlopeFeedbackWithStartPosition:0.05f endPosition:1.0f
+                startStrength:0.12f endStrength:0.82f];
+        } else {
+            [trigger setModeOff];
+        }
     } else {
         [trigger setModeOff];
     }
@@ -79,8 +83,9 @@ static void dsConfigureTriggers(void) {
     if (!gamepad) return;
     __weak GCController *owner = dsPad;
     __weak GCDualSenseGamepad *weakGamepad = gamepad;
-    gamepad.rightTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
+    gamepad.rightTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
         (void)button;
+        (void)value;
         dsMain(^{
             GCDualSenseGamepad *current = weakGamepad;
             if (!current || dsPad != owner) return;
