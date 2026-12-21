@@ -804,10 +804,19 @@ private struct LauncherPage: View {
                 inputHeader("PS5 DualSense 手柄", icon: "gamecontroller.fill") {
                     control("dsAimEnabled", intrinsic: true)
                 }
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        text("L2 弓箭模式", 13, .semibold, "ink")
+                        text("装备弓时手动开启；关闭时 L2 不施加弓弦阻力。", 10, .regular, "subdued")
+                    }
+                    Spacer(minLength: 0)
+                    control("dsBowModeEnabled", intrinsic: true)
+                }
                 inputSlider("dsSensitivity", value: "dsSensitivityValue", valueWidth: 42,
                             label: "手柄陀螺仪灵敏度")
                 settingValue("手柄震动强度", "dsRumbleValue")
                 control("dsRumbleStrength")
+                text("R2 按下时启用渐进阻力（攻击/挖掘共用输入）；L2 仅在手动开启弓箭模式时启用。", 10, .regular, "subdued")
                 text(model.text("dsStatus"), 11, .regular, "subdued")
             }
             settingsCard(spacing: 5, horizontal: 14, vertical: 10) {
