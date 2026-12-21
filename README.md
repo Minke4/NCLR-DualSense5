@@ -30,6 +30,17 @@
 - 局域网和服务器联机
 - 深色、浅色与跟随系统主题
 
+## DualSense 定制移植（开发分支）
+
+本分支在 NCLR V2.0.5 基础上尝试移植 PS5 DualSense 专用功能：
+
+- 通过 GameController 读取 DualSense 手柄陀螺仪，用于体感视角输入；不使用 iPhone 内置陀螺仪。
+- 将游戏引擎震动事件转发至连接的手柄 Core Haptics 输出。
+- 提供体感开关、灵敏度和震动强度设置。
+- 实验性自适应扳机反馈：R2 按下时提供渐进阻力；L2 需要手动开启弓箭模式。
+
+**当前状态：开发中，尚未通过完整 iOS 构建和真机验证。** R2 暂未区分挖掘、砍树与普通攻击；L2 弓箭模式是手动开关，尚未自动识别装备物品。不同 iOS 版本、DualSense 连接方式及系统 GameController 支持可能影响陀螺仪、震动和自适应扳机的可用性。此分支不代表已发布的稳定版本。
+
 ## 安装
 
 从 [Releases](https://github.com/NativeCraftLauncherRust/NCLR/releases) 或[官网下载页](https://nclauncher.top/download/)获取 IPA。
