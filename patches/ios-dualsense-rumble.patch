@@ -17,29 +17,3 @@ diff --git a/crates/horizon-client/src/game/interface/pad/mod.rs b/crates/horizo
          pub(super) fn pad_devices_status(&self) -> Value {
              json!({ "backend": false, "controllers": [] })
          }
-@@ -395,6 +403,7 @@ impl Game<'_> {
-         }
-         self.pad.context = Some(context);
-         if !self.settings.controller.enabled {
-+            self.pad.health = HealthWatch::default();
-             self.pad_output_off();
-             self.pad_cancel_inputs(event_loop);
-             // The radial menu closed with the pad: its overlay fades out, as for a cancel.
-@@ -881,8 +890,16 @@ impl Game<'_> {
-     /// Vibrate the active pad, when vibration is on and the pad is the one
-     /// playing (a pad lying idle while the mouse plays stays still).
-     pub(super) fn pad_rumble(&mut self, rumble: Rumble) {
-+        // The iOS launcher owns its controller; without gilrs, native input need not set
-+        // `pad.in_use`. Send focused damage feedback and let the launcher select a DualSense
-+        // (or do nothing if none is available). Menu events retain ordinary pad ownership.
-+        #[cfg(all(target_os = "ios", not(feature = "controllers")))]
-+        let active = self.focused && (self.pad.in_use || matches!(rumble, Rumble::Hurt(_)));
-+        #[cfg(not(all(target_os = "ios", not(feature = "controllers"))))]
-+        let active = self.pad.in_use;
-+
-         let settings = &self.settings.controller;
--        if !settings.enabled || !settings.vibration || !self.pad.in_use {
-+        if !settings.enabled || !settings.vibration || !active {
-             return;
-         }
-         // Bedrock's own switch, off for a player who doesn't want every block to tick; the
