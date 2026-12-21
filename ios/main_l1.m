@@ -8308,6 +8308,20 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
 
     self.mouseLookSensitivitySlider = [self sliderWithMinimum:0.5 maximum:10 value:preferences.mouseLookSensitivity
         label:@"外接鼠标视角灵敏度倍率" action:@selector(mouseLookSensitivityChanged:)];
+    NSUserDefaults *dsDefaults = NSUserDefaults.standardUserDefaults;
+    [dsDefaults registerDefaults:@{@"NCLRDualSenseGyroAim": @NO,
+        @"NCLRDualSenseGyroSensitivity": @1.0, @"NCLRDualSenseRumbleStrength": @1.0}];
+    UISwitch *dsAimEnabled = [UISwitch new];
+    dsAimEnabled.on = [dsDefaults boolForKey:@"NCLRDualSenseGyroAim"];
+    dsAimEnabled.onTintColor = NCLRAccent();
+    dsAimEnabled.accessibilityLabel = @"DualSense 手柄体感瞄准";
+    [dsAimEnabled addTarget:self action:@selector(dsAimToggled:) forControlEvents:UIControlEventValueChanged];
+    UISlider *dsSensitivity = [self sliderWithMinimum:0.1 maximum:3.0
+        value:[dsDefaults floatForKey:@"NCLRDualSenseGyroSensitivity"]
+        label:@"DualSense 陀螺仪灵敏度" action:@selector(dsSensitivityChanged:)];
+    UISlider *dsRumbleStrength = [self sliderWithMinimum:0 maximum:1
+        value:[dsDefaults floatForKey:@"NCLRDualSenseRumbleStrength"]
+        label:@"DualSense 震动强度" action:@selector(dsRumbleStrengthChanged:)];
 
     NSString *bundleVersion = [NSBundle mainBundle].infoDictionary[@"NCLRVersionName"] ?: @"V2.0.5";
     __weak typeof(self) weakSelf = self;
@@ -8318,6 +8332,10 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
         @"gyroAxes": @[self.gyroInvertXSwitch, self.gyroInvertYSwitch], @"gyroAvailable": @(gyroAvailable),
         @"mouseLookSensitivity": self.mouseLookSensitivitySlider,
         @"mouseLookSensitivityValue": [NSString stringWithFormat:@"%.2f×", self.mouseLookSensitivitySlider.value],
+        @"dsAimEnabled": dsAimEnabled, @"dsSensitivity": dsSensitivity, @"dsRumbleStrength": dsRumbleStrength,
+        @"dsSensitivityValue": [NSString stringWithFormat:@"%.1f×", dsSensitivity.value],
+        @"dsRumbleValue": [NSString stringWithFormat:@"%.0f%%", dsRumbleStrength.value * 100],
+        @"dsStatus": @"DualSense 专用陀螺仪与手柄震动；不会调用手机陀螺仪。",
         @"concurrencyValue": [NSString stringWithFormat:@"%ld 路", (long)concurrency],
         @"wasmValue": wasm.accessibilityValue,
         @"guestStack": guestStack,
@@ -8391,6 +8409,18 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
     [self.pageContent updateValues:@{@"gyroValue": [NSString stringWithFormat:@"%.2f×", sender.value]}];
     NCLRInputPreferences.shared.gyroSensitivity = sender.value;
     [NCLRInputPreferences.shared save];
+}
+
+- (void)dsAimToggled:(UISwitch *)sender {
+    [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"NCLRDualSenseGyroAim"];
+}
+- (void)dsSensitivityChanged:(UISlider *)sender {
+    [NSUserDefaults.standardUserDefaults setFloat:sender.value forKey:@"NCLRDualSenseGyroSensitivity"];
+    [self.pageContent updateValues:@{@"dsSensitivityValue": [NSString stringWithFormat:@"%.1f×", sender.value]}];
+}
+- (void)dsRumbleStrengthChanged:(UISlider *)sender {
+    [NSUserDefaults.standardUserDefaults setFloat:sender.value forKey:@"NCLRDualSenseRumbleStrength"];
+    [self.pageContent updateValues:@{@"dsRumbleValue": [NSString stringWithFormat:@"%.0f%%", sender.value * 100]}];
 }
 
 - (void)mouseLookSensitivityChanged:(UISlider *)sender {
