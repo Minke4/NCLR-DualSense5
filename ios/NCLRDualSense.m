@@ -95,7 +95,10 @@ static void dsConfigureTriggers(void) {
             dsSetTriggerEffect(current.leftTrigger, pressed && dsActive && dsInGame && dsBowMode);
         });
     };
-    if (!dsActive || !dsInGame) {
+    if (dsActive && dsInGame) {
+        dsSetTriggerEffect(gamepad.rightTrigger, gamepad.rightTrigger.isPressed);
+        dsSetTriggerEffect(gamepad.leftTrigger, gamepad.leftTrigger.isPressed && dsBowMode);
+    } else {
         dsSetTriggerEffect(gamepad.rightTrigger, NO);
         dsSetTriggerEffect(gamepad.leftTrigger, NO);
     }
