@@ -801,6 +801,16 @@ private struct LauncherPage: View {
                 axisRows("gyroAxes")
             }
             settingsCard(spacing: 5, horizontal: 14, vertical: 10) {
+                inputHeader("PS5 DualSense 手柄", icon: "gamecontroller.fill") {
+                    control("dsAimEnabled", intrinsic: true)
+                }
+                inputSlider("dsSensitivity", value: "dsSensitivityValue", valueWidth: 42,
+                            label: "手柄陀螺仪灵敏度")
+                settingValue("手柄震动强度", "dsRumbleValue")
+                control("dsRumbleStrength")
+                text(model.text("dsStatus"), 11, .regular, "subdued")
+            }
+            settingsCard(spacing: 5, horizontal: 14, vertical: 10) {
                 inputHeader("外接鼠标", icon: "computermouse") { EmptyView() }
                 text("键鼠接入时触控键自动隐藏。灵敏度倍率会乘到游戏内灵敏度上；反转轴可在游戏内选项中调整。", 11, .regular, "mouseHint")
                 if !model.text("diagnostics").isEmpty {
