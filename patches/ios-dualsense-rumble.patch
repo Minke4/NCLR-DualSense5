@@ -1,7 +1,7 @@
 diff --git a/crates/horizon-client/src/game/interface/pad/mod.rs b/crates/horizon-client/src/game/interface/pad/mod.rs
 --- a/crates/horizon-client/src/game/interface/pad/mod.rs
 +++ b/crates/horizon-client/src/game/interface/pad/mod.rs
-@@ -264,16 +264,11 @@ mod hardware {
+@@ -264,17 +264,11 @@ mod hardware {
          pub(super) fn pad_output_off(&mut self) {}
          pub(super) fn pad_output_frame(&mut self) {}
          pub(in crate::game) fn pad_close_output(&mut self) {}
