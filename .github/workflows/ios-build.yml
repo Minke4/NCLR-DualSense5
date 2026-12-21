@@ -2,7 +2,7 @@ name: nclr-build
 
 on:
   push:
-    branches: [main]
+    branches: [main, dualsense-v2.0.5]
   workflow_dispatch:
 
 permissions:
