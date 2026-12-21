@@ -78,18 +78,21 @@ static void dsConfigureTriggers(void) {
         ? (GCDualSenseGamepad *)dsPad.extendedGamepad : nil;
     if (!gamepad) return;
     __weak GCController *owner = dsPad;
+    __weak GCDualSenseGamepad *weakGamepad = gamepad;
     gamepad.rightTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
         (void)button;
         dsMain(^{
-            if (dsPad != owner) return;
-            dsSetTriggerEffect(gamepad.rightTrigger, pressed && dsActive && dsInGame);
+            GCDualSenseGamepad *current = weakGamepad;
+            if (!current || dsPad != owner) return;
+            dsSetTriggerEffect(current.rightTrigger, pressed && dsActive && dsInGame);
         });
     };
     gamepad.leftTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
         (void)button;
         dsMain(^{
-            if (dsPad != owner) return;
-            dsSetTriggerEffect(gamepad.leftTrigger, pressed && dsActive && dsInGame && dsBowMode);
+            GCDualSenseGamepad *current = weakGamepad;
+            if (!current || dsPad != owner) return;
+            dsSetTriggerEffect(current.leftTrigger, pressed && dsActive && dsInGame && dsBowMode);
         });
     };
     if (!dsActive || !dsInGame) {
