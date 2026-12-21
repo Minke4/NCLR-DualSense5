@@ -65,6 +65,10 @@ static void NCLRInviteAction(uint32_t number, bool share) {
     });
 }
 
+extern void nclr_dualsense_start(void);
+extern void nclr_dualsense_game_active(BOOL active);
+extern void nclr_dualsense_rumble(float intensity, float seconds);
+extern NSString *nclr_dualsense_status(void);
 extern int horizon_ios_run(const char *resources, const char *game_dir);
 extern void horizon_ios_add_motion(double dx, double dy);
 extern void horizon_ios_set_hardware_input(int attached, int mouse, int ownPointer);
@@ -6410,7 +6414,9 @@ static NSArray<SCNMaterial *> *NCLRPlayerMaterials(UIImage *atlas, NSInteger u, 
     snprintf(limitMiB, sizeof limitMiB, "%.0f", terrainLimit);
     setenv("NCLR_PHYSICAL_MIB", physicalMiB, 1);
     setenv("NCLR_LIMIT_MIB", limitMiB, 1);
+    nclr_dualsense_game_active(YES);
     int result = horizon_ios_run(resources.UTF8String, game.UTF8String);
+    nclr_dualsense_game_active(NO);
     unsetenv("NCLR_PHYSICAL_MIB");
     unsetenv("NCLR_LIMIT_MIB");
     NCLRLaunchProbeStop();
@@ -12129,6 +12135,7 @@ static void NCLRFilePickerHook(uint64_t request, const char *destination, const 
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     NCLRInstallCrashHandlers();
+    nclr_dualsense_start();
     // Build marker: proves which build is installed (the touch-bridge test
     // builds print this; older builds do not).
     NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
