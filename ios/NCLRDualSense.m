@@ -92,8 +92,9 @@ static void dsConfigureTriggers(void) {
             dsSetTriggerEffect(current.rightTrigger, pressed && dsActive && dsInGame);
         });
     };
-    gamepad.leftTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
+    gamepad.leftTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
         (void)button;
+        (void)value;
         dsMain(^{
             GCDualSenseGamepad *current = weakGamepad;
             if (!current || dsPad != owner) return;
