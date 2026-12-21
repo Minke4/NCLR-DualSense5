@@ -12,7 +12,7 @@ static GCController *dsPad;
 static GCMotion *dsMotion;
 static NSUInteger dsMotionGeneration;
 static double dsLastSample, dsSensitivity = 1.0, dsStrength = 1.0;
-static BOOL dsActive, dsAim, dsInGame;
+static BOOL dsActive, dsAim, dsInGame, dsBowMode;
 static CHHapticEngine *dsEngine;
 static id<CHHapticPatternPlayer> dsPlayer;
 static BOOL dsStarting, dsReady;
@@ -64,13 +64,53 @@ static void dsConfigureMotion(void) {
     };
     if (next.sensorsRequireManualActivation) next.sensorsActive = YES;
 }
+static void dsSetTriggerEffect(GCDualSenseAdaptiveTrigger *trigger, BOOL enabled) {
+    if (!trigger) return;
+    if (enabled) {
+        [trigger setModeSlopeFeedbackWithStartPosition:0.05f endPosition:1.0f
+            startStrength:0.12f endStrength:0.82f];
+    } else {
+        [trigger setModeOff];
+    }
+}
+static void dsConfigureTriggers(void) {
+    GCDualSenseGamepad *gamepad = [dsPad.extendedGamepad isKindOfClass:GCDualSenseGamepad.class]
+        ? (GCDualSenseGamepad *)dsPad.extendedGamepad : nil;
+    if (!gamepad) return;
+    __weak GCController *owner = dsPad;
+    gamepad.rightTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
+        (void)button;
+        dsMain(^{
+            if (dsPad != owner) return;
+            dsSetTriggerEffect(gamepad.rightTrigger, pressed && dsActive && dsInGame);
+        });
+    };
+    gamepad.leftTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, BOOL pressed) {
+        (void)button;
+        dsMain(^{
+            if (dsPad != owner) return;
+            dsSetTriggerEffect(gamepad.leftTrigger, pressed && dsActive && dsInGame && dsBowMode);
+        });
+    };
+    if (!dsActive || !dsInGame) {
+        dsSetTriggerEffect(gamepad.rightTrigger, NO);
+        dsSetTriggerEffect(gamepad.leftTrigger, NO);
+    }
+}
 static void dsSelect(GCController *next) {
     if (dsPad == next) return;
+    GCDualSenseGamepad *oldGamepad = [dsPad.extendedGamepad isKindOfClass:GCDualSenseGamepad.class]
+        ? (GCDualSenseGamepad *)dsPad.extendedGamepad : nil;
+    oldGamepad.rightTrigger.pressedChangedHandler = nil;
+    oldGamepad.leftTrigger.pressedChangedHandler = nil;
+    dsSetTriggerEffect(oldGamepad.rightTrigger, NO);
+    dsSetTriggerEffect(oldGamepad.leftTrigger, NO);
     dsPad = nil;
     dsConfigureMotion();
     dsReleaseEngine();
     dsPad = next;
     dsConfigureMotion();
+    dsConfigureTriggers();
 }
 static void dsScan(void) {
     NSArray<GCController *> *all = GCController.controllers;
@@ -87,12 +127,14 @@ static void dsScan(void) {
 static void dsReadSettings(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     dsAim = [d boolForKey:@"NCLRDualSenseGyroAim"];
+    dsBowMode = [d boolForKey:@"NCLRDualSenseBowMode"];
     double s = [d doubleForKey:@"NCLRDualSenseGyroSensitivity"];
     double h = [d doubleForKey:@"NCLRDualSenseRumbleStrength"];
     dsSensitivity = isfinite(s) ? fmax(0.1, fmin(3.0, s)) : 1.0;
     dsStrength = isfinite(h) ? fmax(0, fmin(1, h)) : 1.0;
     if (dsStrength == 0) dsStopPulse();
     dsConfigureMotion();
+    dsConfigureTriggers();
 }
 void nclr_dualsense_start(void) {
     dsMain(^{
@@ -116,7 +158,7 @@ void nclr_dualsense_start(void) {
                     if ([n.name isEqual:UIApplicationDidBecomeActiveNotification]) dsActive = YES;
                     if ([n.name isEqual:UIApplicationWillResignActiveNotification] ||
                         [n.name isEqual:UIApplicationDidEnterBackgroundNotification]) {
-                        dsActive = NO; dsConfigureMotion(); dsReleaseEngine();
+                        dsActive = NO; dsConfigureMotion(); dsConfigureTriggers(); dsReleaseEngine();
                     }
                     if ([n.name isEqual:GCControllerDidDisconnectNotification] && n.object == dsPad)
                         dsSelect(nil);
@@ -133,6 +175,7 @@ void nclr_dualsense_game_active(BOOL active) {
     NSCAssert(NSThread.isMainThread, @"Game state changes on the main thread");
     dsInGame = active;
     dsConfigureMotion();
+    dsConfigureTriggers();
 }
 static void dsPlay(float amplitude, double seconds) {
     CHHapticEventParameter *p = [[CHHapticEventParameter alloc]
