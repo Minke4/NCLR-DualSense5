@@ -1,19 +1,23 @@
 diff --git a/crates/horizon-client/src/game/interface/pad/mod.rs b/crates/horizon-client/src/game/interface/pad/mod.rs
 --- a/crates/horizon-client/src/game/interface/pad/mod.rs
 +++ b/crates/horizon-client/src/game/interface/pad/mod.rs
-@@ -264,7 +264,15 @@ mod hardware {
+@@ -264,19 +264,12 @@ mod hardware {
          pub(super) fn pad_output_off(&mut self) {}
          pub(super) fn pad_output_frame(&mut self) {}
          pub(in crate::game) fn pad_close_output(&mut self) {}
-+        #[cfg(not(target_os = "ios"))]
-         pub(super) fn pad_vibrate(&mut self, _: Rumble, _: Pulse) {}
-+        #[cfg(target_os = "ios")]
-+        pub(super) fn pad_vibrate(&mut self, _: Rumble, pulse: Pulse) {
-+            let intensity = pulse.strong.max(pulse.weak).clamp(0.0, 1.0);
+         #[cfg(target_os = "ios")]
+         pub(super) fn pad_vibrate(&mut self, _: Rumble, pulse: Pulse) {
+-            // `GCController` has no motor call on iOS: the shell plays the pulse
+-            // through the controller's Core Haptics engine, which it owns.
+             let intensity = pulse.strong.max(pulse.weak).clamp(0.0, 1.0);
+-            if intensity > 0.0 && pulse.millis > 0 {
+-                crate::entry::push_ios_rumble(
+-                    (intensity * 65_535.0) as u16,
+-                    pulse.millis.min(65_535) as u16,
+-                );
+-            }
 +            let seconds = pulse.millis as f32 / 1000.0;
 +            winit::platform::ios::controller_rumble(intensity, seconds);
-+        }
-+
-         pub(super) fn pad_devices_status(&self) -> Value {
-             json!({ "backend": false, "controllers": [] })
          }
+         #[cfg(not(target_os = "ios"))]
+         pub(super) fn pad_vibrate(&mut self, _: Rumble, _: Pulse) {}
