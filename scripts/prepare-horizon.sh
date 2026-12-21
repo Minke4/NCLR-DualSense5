@@ -271,4 +271,10 @@ rm -rf "$CONTROLIFY_ASSETS"
 mkdir -p "$CONTROLIFY_ASSETS"
 cp -R "$ROOT/assets/controlify/controller" "$ROOT/assets/controlify/ui" "$CONTROLIFY_ASSETS/"
 
+# Restore the custom launcher-owned DualSense rumble path from the legacy patch.
+DUALSENSE_RUMBLE_PATCH="$ROOT/patches/ios-dualsense-rumble.patch"
+if ! apply_horizon_patch --reverse --check "$DUALSENSE_RUMBLE_PATCH" 2>/dev/null; then
+    apply_horizon_patch "$DUALSENSE_RUMBLE_PATCH"
+fi
+
 echo "prepared $HORIZON_DIR at $PIN"
