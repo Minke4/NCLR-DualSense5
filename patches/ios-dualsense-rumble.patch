@@ -1,0 +1,45 @@
+diff --git a/crates/horizon-client/src/game/interface/pad/mod.rs b/crates/horizon-client/src/game/interface/pad/mod.rs
+--- a/crates/horizon-client/src/game/interface/pad/mod.rs
++++ b/crates/horizon-client/src/game/interface/pad/mod.rs
+@@ -264,7 +264,15 @@ mod hardware {
+         pub(super) fn pad_output_off(&mut self) {}
+         pub(super) fn pad_output_frame(&mut self) {}
+         pub(in crate::game) fn pad_close_output(&mut self) {}
++        #[cfg(not(target_os = "ios"))]
+         pub(super) fn pad_vibrate(&mut self, _: Rumble, _: Pulse) {}
++        #[cfg(target_os = "ios")]
++        pub(super) fn pad_vibrate(&mut self, _: Rumble, pulse: Pulse) {
++            let intensity = pulse.strong.max(pulse.weak).clamp(0.0, 1.0);
++            let seconds = pulse.millis as f32 / 1000.0;
++            winit::platform::ios::controller_rumble(intensity, seconds);
++        }
++
+         pub(super) fn pad_devices_status(&self) -> Value {
+             json!({ "backend": false, "controllers": [] })
+         }
+@@ -395,6 +403,7 @@ impl Game<'_> {
+         }
+         self.pad.context = Some(context);
+         if !self.settings.controller.enabled {
++            self.pad.health = HealthWatch::default();
+             self.pad_output_off();
+             self.pad_cancel_inputs(event_loop);
+             // The radial menu closed with the pad: its overlay fades out, as for a cancel.
+@@ -881,8 +890,16 @@ impl Game<'_> {
+     /// Vibrate the active pad, when vibration is on and the pad is the one
+     /// playing (a pad lying idle while the mouse plays stays still).
+     pub(super) fn pad_rumble(&mut self, rumble: Rumble) {
++        // The iOS launcher owns its controller; without gilrs, native input need not set
++        // `pad.in_use`. Send focused damage feedback and let the launcher select a DualSense
++        // (or do nothing if none is available). Menu events retain ordinary pad ownership.
++        #[cfg(all(target_os = "ios", not(feature = "controllers")))]
++        let active = self.focused && (self.pad.in_use || matches!(rumble, Rumble::Hurt(_)));
++        #[cfg(not(all(target_os = "ios", not(feature = "controllers"))))]
++        let active = self.pad.in_use;
++
+         let settings = &self.settings.controller;
+-        if !settings.enabled || !settings.vibration || !self.pad.in_use {
++        if !settings.enabled || !settings.vibration || !active {
+             return;
+         }
+         // Bedrock's own switch, off for a player who doesn't want every block to tick; the
