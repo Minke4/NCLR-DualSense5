@@ -8316,6 +8316,11 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
     dsAimEnabled.onTintColor = NCLRAccent();
     dsAimEnabled.accessibilityLabel = @"DualSense 手柄体感瞄准";
     [dsAimEnabled addTarget:self action:@selector(dsAimToggled:) forControlEvents:UIControlEventValueChanged];
+    UISwitch *dsBowModeEnabled = [UISwitch new];
+    dsBowModeEnabled.on = [dsDefaults boolForKey:@"NCLRDualSenseBowMode"];
+    dsBowModeEnabled.onTintColor = NCLRAccent();
+    dsBowModeEnabled.accessibilityLabel = @"L2 弓箭模式";
+    [dsBowModeEnabled addTarget:self action:@selector(dsBowModeToggled:) forControlEvents:UIControlEventValueChanged];
     UISlider *dsSensitivity = [self sliderWithMinimum:0.1 maximum:3.0
         value:[dsDefaults floatForKey:@"NCLRDualSenseGyroSensitivity"]
         label:@"DualSense 陀螺仪灵敏度" action:@selector(dsSensitivityChanged:)];
@@ -8332,7 +8337,8 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
         @"gyroAxes": @[self.gyroInvertXSwitch, self.gyroInvertYSwitch], @"gyroAvailable": @(gyroAvailable),
         @"mouseLookSensitivity": self.mouseLookSensitivitySlider,
         @"mouseLookSensitivityValue": [NSString stringWithFormat:@"%.2f×", self.mouseLookSensitivitySlider.value],
-        @"dsAimEnabled": dsAimEnabled, @"dsSensitivity": dsSensitivity, @"dsRumbleStrength": dsRumbleStrength,
+        @"dsAimEnabled": dsAimEnabled, @"dsBowModeEnabled": dsBowModeEnabled,
+        @"dsSensitivity": dsSensitivity, @"dsRumbleStrength": dsRumbleStrength,
         @"dsSensitivityValue": [NSString stringWithFormat:@"%.1f×", dsSensitivity.value],
         @"dsRumbleValue": [NSString stringWithFormat:@"%.0f%%", dsRumbleStrength.value * 100],
         @"dsStatus": @"DualSense 专用陀螺仪与手柄震动；不会调用手机陀螺仪。",
@@ -8413,6 +8419,9 @@ static const CGFloat NCLRLauncherSidebarWidth = 228.0;
 
 - (void)dsAimToggled:(UISwitch *)sender {
     [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"NCLRDualSenseGyroAim"];
+}
+- (void)dsBowModeToggled:(UISwitch *)sender {
+    [NSUserDefaults.standardUserDefaults setBool:sender.on forKey:@"NCLRDualSenseBowMode"];
 }
 - (void)dsSensitivityChanged:(UISlider *)sender {
     [NSUserDefaults.standardUserDefaults setFloat:sender.value forKey:@"NCLRDualSenseGyroSensitivity"];
